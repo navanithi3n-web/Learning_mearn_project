@@ -11,6 +11,8 @@ import  Help from './components/Help'
 import Login from './pages/Login'
 import Crash from './pages/Crash'
 import Register from './pages/Register'
+import AIAssistant from './pages/AIAssistant'
+
 
 const App = () => {
   
@@ -28,6 +30,7 @@ const App = () => {
           <Route path='/login' element={<Login/>}/>
           <Route path='/crash' element={<Crash/>}/>
           <Route path='/register' element={<Register/>}/>
+          <Route path='/ai' element={<AIAssistant/>}/>
         </Routes>
       </div>
       <Footer/>

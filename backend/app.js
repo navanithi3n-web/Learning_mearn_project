@@ -4,6 +4,7 @@ import errorHandler from './middleware/errorHandler.js';
 import studentRouter from './route/studentRouter.js';
 import cors from 'cors';
 import cookieParser from "cookie-parser";
+import aiRouter from './route/aiRouter.js';
 const app = express();
 app.use(cors({origin:"http://localhost:5173",credentials:true}));
 
@@ -19,5 +20,7 @@ app.get('/api/student',(req,res)=>{
 app.get('/api/test',(req,res,next)=>{
     next(new Error("Internal Server Error(Demo)"))
 })
+app.use(express.json());
+app.use("/api/ai", aiRouter)
 app.use(errorHandler)
 export default app;

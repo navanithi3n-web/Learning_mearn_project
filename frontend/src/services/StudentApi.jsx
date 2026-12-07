@@ -49,3 +49,14 @@ export const getProfile=async()=>{
      catch(error) {throw new Error("Cannot fetch profile")}
 
 }
+
+const AI_URL="http://localhost:5000/api/ai";
+export const askAi=async(question)=>{
+    try{
+        const response=await axios.post(`${AI_URL}/ask`,{question})
+        return response.data
+    }
+    catch(error){
+        throw new Error(error.response?.data?.message || "Unable to generate response")
+    }
+}

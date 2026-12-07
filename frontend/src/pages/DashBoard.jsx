@@ -7,34 +7,56 @@
   import StudentForm from '../components/StudentForm'
   import {useState,useEffect} from 'react'
 import { Heading3 } from 'lucide-react'
+import socket from '../services/socket'
 
-  const DashBoard = () => {
-    const[students,setstudents]=useState([])
-    useEffect(()=>{document.title={"Student Count:":students.length}},[students])
-    const addStudent=(student)=>{
-      setstudents([...students,student])
+  function DashBoard() {
+
+  useEffect(() => {
+    socket.on("connect", () => {
+      console.log("connected to server : ",socket.id);
+    })
+    socket.on("connect_error",(error) => {
+      console.log("connection error : ",error.message)
+    })
+    return () =>{
+      socket.off("connect")
+      socket.off("connect_error")
     }
+  },[])
+    
+
+
+    // const[students,setstudents]=useState([])
+    // useEffect(()=>{document.title={"Student Count:":students.length}},[students] )
+    // const addStudent=(student)=>{
+    //   setstudents([...students,student])
+    // }
 
     return (
-      // <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 justify-between items-start gap-6 p-6'>
-      //   <StudentCard Name="Pranav" RollNo="35" Course="MERN"/>
-      //   <StudentCard Name="Prem" RollNo="36" Course="MERN"/>
-      //   <StudentCard Name="Mathesh" RollNo="28" Course="MERN"/>
-      //   <Counter/>
-      //   <UserInput/>
-      //   <Login/>
-      <div className='flex-1 p-6 flex flex-col gap-6'>
-          <h1 className='text-xl font-semibold tracking-tight'>Dashboard</h1>
-          <h3 className='text-sm  px-2.5 py-1 rounded-full'>
-            Student count: {students.length}</h3>
-        <div className='flex flex-wrap items-start gap-6'>
-          <StudentForm addOn={addStudent}/>
-          <div className='flex flex-col gap-3'>
-            {students.map((s,index)=>(<RegisterCard key={index} {...s}/>))}
-          </div>
-        </div>
+      <div>
+        <h1>Student Dashboard</h1>
+        <p>Welcome to Student Management System!</p>
+        <p>Check the browser console for Socket.IO connect</p>
       </div>
-    )
+    //   // <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 justify-between items-start gap-6 p-6'>
+    //   //   <StudentCard Name="Pranav" RollNo="35" Course="MERN"/>
+    //   //   <StudentCard Name="Prem" RollNo="36" Course="MERN"/>
+    //   //   <StudentCard Name="Mathesh" RollNo="28" Course="MERN"/>
+    //   //   <Counter/>
+    //   //   <UserInput/>
+    //   //   <Login/>
+    //   <div className='flex-1 p-6 flex flex-col gap-6'>
+    //       <h1 className='text-xl font-semibold tracking-tight'>Dashboard</h1>
+    //       <h3 className='text-sm  px-2.5 py-1 rounded-full'>
+    //         Student count: {students.length}</h3>
+    //     <div className='flex flex-wrap items-start gap-6'>
+    //       <StudentForm addOn={addStudent}/>
+    //       <div className='flex flex-col gap-3'>
+    //         {students.map((s,index)=>(<RegisterCard key={index} {...s}/>))}
+    //       </div>
+    //     </div>
+    //   </div>
+      )
   }
 
   export default DashBoard

@@ -1,5 +1,4 @@
 import jwt from "jsonwebtoken"
- 
 const authMiddleware=(req,res,next) =>
 {
     // get the token
@@ -10,18 +9,14 @@ const authMiddleware=(req,res,next) =>
                 message:"Please login first"
             });
         } 
-    
-
   try{
     const decoded=jwt.verify(
         token,
         process.env.JWT_SECRET
-
     );
     // store the user information 
     req.user = decoded;
     next();
-
   }
   catch(error)
   {
