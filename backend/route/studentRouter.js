@@ -1,36 +1,64 @@
+
 import express from "express";
-import { getAllStudents, createStudent, getStudentById, updateStudentById,registerStudent ,deleteStudentById,
-    loginStudent
- } from "../controller/studentController.js";
-import validateSchema from "../middleware/validateSchema.js";
+
+import {
+    getAllStudents,
+    createStudent,
+    getStudentById,
+    updateStudentById,
+    registerStudent,
+    deleteStudentById,
+    loginStudent,
+    getProfile
+} from "../controller/studentController.js";
+
 import upload from "../middleware/upload.js";
 import authMiddleware from "../middleware/authMiddleware.js";
-import { getProfile } from "../controller/studentController.js";
-import roleMiddleware from "../middleware/roleMiddleware.js"
-
+import roleMiddleware from "../middleware/roleMiddleware.js";
+import validateSchema from "../middleware/validateSchema.js";
 
 const router = express.Router();
 
-// router.get("/",getAllStudents)
-// router.post("/",upload.single("file"),roleMiddleware,validateSchema,createStudent)
-router.post("/login",loginStudent);
-router.post("/register",registerStudent)
-router.get("/profile",authMiddleware,getProfile)
-router.post("/",authMiddleware,roleMiddleware("admin"),createStudent);
-router.get("/",authMiddleware,roleMiddleware("admin","student"),getAllStudents,);
-router.put("/:id",authMiddleware,roleMiddleware("admin"),updateStudentById);
-router.delete("/:id",authMiddleware,roleMiddleware("admin","student"),deleteStudentById);
+// Get all students
+router.get("/", getAllStudents);
 
-// router.get("/:id",getStudentById)
-// router.put("/:id",validateSchema,updateStudentById)
-// router.delete("/:id",deleteStudentById)
+// Create student
+router.post("/", upload.single("file"), createStudent);
 
-router.post("/upload",upload.single("file"),(req,res)=>{
-    if(!req.file){
-        return res.status(400).json({message:"No file uploaded"})
+// Register student
+router.post("/register", registerStudent);
+
+// Login student
+router.post("/login", loginStudent);
+
+// Get student profile
+router.get("/profile", authMiddleware, getProfile);
+
+// Get student by ID
+router.get("/:id", getStudentById);
+
+// Update student
+router.put("/:id", updateStudentById);
+
+// Delete student
+router.delete("/:id", deleteStudentById);
+
+// Upload image
+router.post(
+    "/upload",
+    upload.single("file"),
+    (req, res) => {
+        if (!req.file) {
+            return res.status(400).json({
+                message: "No file uploaded"
+            });
+        }
+
+        res.status(200).json({
+            message: "File uploaded successfully",
+            file: req.file
+        });
     }
-    res.status(200).json({message:"File uploaded successfully",file:req.file})
-})
-
+);
 
 export default router;

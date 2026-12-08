@@ -1,23 +1,31 @@
 
-import Student from '../model/Student.js';
-import { uploadToCloudinary } from '../utils/uploadToCloudinary.js';
-import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
-import logger from '../logs/logger.js';
+import Student from "../model/Student.js";
+import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import logger from "../logs/logger.js";
 
 // 1. Register Student
 export const registerStudent = async (req, res, next) => {
     try {
-        const hashedPassword = await bcrypt.hash(
-            req.body.password,
-            10
-        );
+        const { name, email, department, age, password } = req.body;
+
+        const existingStudent = await Student.findOne({ email });
+
+        if (existingStudent) {
+            return res.status(409).json({
+                success: false,
+                message: "Student already exists"
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
 
         const student = await Student.create({
-            name: req.body.name,
-            email: req.body.email,
-            department: req.body.department,
-            age: req.body.age,
+            name,
+            email,
+            department,
+            age,
             password: hashedPassword,
             role: "student"
         });
@@ -52,34 +60,45 @@ export const getAllStudents = async (req, res, next) => {
 };
 
 
-// 3. Create Student with Image
+// 3. Create Student
 export const createStudent = async (req, res, next) => {
     try {
-        let imageUrl = '';
-        let imagePublicId = '';
+        const {
+            name,
+            email,
+            department,
+            age,
+            password
+        } = req.body;
 
-        if (!req.file) {
-            return res.status(400).json({
-                message: "No file uploaded"
+        const existingStudent = await Student.findOne({ email });
+
+        if (existingStudent) {
+            return res.status(409).json({
+                success: false,
+                message: "Student already exists"
             });
         }
 
-        const result = await uploadToCloudinary(req.file.buffer);
+        let imageUrl = "";
+        let imagePublicId = "";
 
-        imageUrl = result.secure_url;
-        imagePublicId = result.public_id;
+        // Image is optional
+        if (req.file) {
+            const result = await uploadToCloudinary(req.file.buffer);
 
-        const hashedPassword = await bcrypt.hash(
-            req.body.password,
-            10
-        );
+            imageUrl = result.secure_url;
+            imagePublicId = result.public_id;
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
 
         const student = await Student.create({
-            name: req.body.name,
-            email: req.body.email,
-            department: req.body.department,
+            name,
+            email,
+            department,
+            age,
             password: hashedPassword,
-            age: req.body.age,
             imageurl: imageUrl,
             imagePublicId: imagePublicId
         });
@@ -112,10 +131,6 @@ export const getStudentById = async (req, res, next) => {
             });
         }
 
-        logger.info("Student fetched", {
-            studentId: student._id
-        });
-
         res.status(200).json(student);
 
     } catch (error) {
@@ -127,19 +142,20 @@ export const getStudentById = async (req, res, next) => {
 // 5. Login Student
 export const loginStudent = async (req, res, next) => {
     try {
-        const student = await Student.findOne({
-            email: req.body.email
-        }).select("+password");
+        const { email, password } = req.body;
+
+        const student = await Student.findOne({ email })
+            .select("+password");
 
         if (!student) {
             return res.status(404).json({
+                success: false,
                 message: "Student not found"
             });
         }
 
-        // Check password
         const isMatch = await bcrypt.compare(
-            req.body.password,
+            password,
             student.password
         );
 
@@ -150,7 +166,6 @@ export const loginStudent = async (req, res, next) => {
             });
         }
 
-        // Create JWT token
         const token = jwt.sign(
             {
                 id: student._id,
@@ -163,7 +178,6 @@ export const loginStudent = async (req, res, next) => {
             }
         );
 
-        // Store token in HTTP-only cookie
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
@@ -173,7 +187,7 @@ export const loginStudent = async (req, res, next) => {
 
         logger.info("Student logged in successfully", {
             studentId: student._id,
-            email:student.email
+            email: student.email
         });
 
         res.status(200).json({
@@ -190,6 +204,13 @@ export const loginStudent = async (req, res, next) => {
 // 6. Update Student By ID
 export const updateStudentById = async (req, res, next) => {
     try {
+        if (req.body.password) {
+            req.body.password = await bcrypt.hash(
+                req.body.password,
+                10
+            );
+        }
+
         const student = await Student.findByIdAndUpdate(
             req.params.id,
             req.body,

@@ -1,66 +1,116 @@
-import request from  "supertest";
+
+import request from "supertest";
 import app from "../app.js";
-import mongoose from "mongoose";
-import connectDB from "../config/db.js";
-import dotenv from "dotenv";
-dotenv.config();
+import Student from "../model/Student.js";
+import bcrypt from "bcrypt";
+import {
+    connectTestDB,
+    clearTestDB,
+    closeTestDB
+} from "./setup.js";
+
 const agent = request.agent(app);
-let studentIdl;
-const testStudent={
-    name:"Test Student",
+
+let testStudent;
+
+const testStudentData = {
+    name: "Test Student",
     email: "test@gmail.com",
-    department:"Computer Science",
-    age:22,
-    pasword:"123456",
-    iageUrl:"imageUrl",
-    imagePublicId:"imagePublicId"
+    department: "Computer Science",
+    age: 22,
+    password: "123456"
 };
-// runs before the test 
 
-beforeAll(async () =>{
-    await connectDB();
-    const login =(await agent.post("/api/students/login"))
-    .set("Content-Type","application/json; charset=utf-8")
-    .send(
-       { email : process.env.TEST_EMAIL,
-        password : process.env.TEST_PASSWORD
-       }
-    )
-    console.log("Login status: ", login.status);
-    console.log("Login response:", login.body);
+// Connect to test database
+beforeAll(async () => {
+    await connectTestDB();
+}, 100000);
 
-    expect(login.status).toBe(200);
-},100000);
-describe("Student CRUD Testing", ()=>
-{
-    test("POST -Add student",async()=>
-    {
+// Clear database and create student before every test
+beforeEach(async () => {
+    await clearTestDB();
+
+    const hashedPassword = await bcrypt.hash(
+        testStudentData.password,
+        10
+    );
+
+    testStudent = await Student.create({
+        name: testStudentData.name,
+        email: testStudentData.email,
+        department: testStudentData.department,
+        age: testStudentData.age,
+        password: hashedPassword,
+        role: "student"
+    });
+});
+
+// Disconnect database after all tests
+afterAll(async () => {
+    await closeTestDB();
+});
+
+// Student API Testing
+describe("Student API Testing", () => {
+
+    test("GET /api/students should return 200", async () => {
+
+        const response = await request(app)
+            .get("/api/students");
+
+        expect(response.status).toBe(200);
+        expect(Array.isArray(response.body)).toBe(true);
+        expect(response.body.length).toBe(1);
+    });
+
+});
+
+// Student Login Testing
+describe("Student Login Testing", () => {
+
+    test("POST /api/students/login should return 200", async () => {
+
         const response = await agent
+            .post("/api/students/login")
+            .send({
+                email: testStudentData.email,
+                password: testStudentData.password
+            });
+
+        console.log("Login status:", response.status);
+        console.log("Login response:", response.body);
+
+        expect(response.status).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(response.body.message).toBe("Login successfully");
+        expect(response.headers["set-cookie"]).toBeDefined();
+    });
+
+});
+
+// Student CRUD Testing
+describe("Student CRUD Testing", () => {
+
+    test("POST /api/students should create a student", async () => {
+
+        const newStudent = {
+            name: "Somu",
+            email: "somu@gmail.com",
+            department: "CSE",
+            age: 22,
+            password: "password123"
+        };
+
+        const response = await request(app)
             .post("/api/students")
-            .send(testStudent);
+            .send(newStudent);
+
         expect(response.status).toBe(201);
-        expect(response.body.message).toBe("No file uploaded");
+        expect(response.body.success).toBe(true);
+        expect(response.body.message).toBe("Student created successfully");
+        expect(response.body.student.email).toBe("somu@gmail.com");
+        expect(response.body.student.password).toBeUndefined();
 
-    })
-})
-// run after the test 
-// afterAll(async ()=>{ 
-//     await mongoose.disconnect();
-// });
-// describe("Student API testing",()=>{
-//     test("GET /api/student should return success",async()=>
-//     {
-//         const response = await request(app).get("/api/student")
-//         expect(response.status).toBe(200);
-//         expect(response.body.message).toBe("Student API Route");
-//     })
-// })
-// // test -2 : api route for student
-// test("GET /api/students should return 401",async()=>{
-//     const response = await request(app)
-//     .get("/api/students");
-// expect(response.status).toBe(401
+    });
 
-
-// );
-// })
+});
