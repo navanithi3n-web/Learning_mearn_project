@@ -11,7 +11,7 @@ import roleMiddleware from "../middleware/roleMiddleware.js"
 
 const router = express.Router();
 
-router.get("/",getAllStudents)
+// router.get("/",getAllStudents)
 // router.post("/",upload.single("file"),roleMiddleware,validateSchema,createStudent)
 router.post("/login",loginStudent);
 router.post("/register",registerStudent)
