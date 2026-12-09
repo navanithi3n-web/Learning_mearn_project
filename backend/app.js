@@ -6,7 +6,14 @@ import cors from 'cors';
 import cookieParser from "cookie-parser";
 import aiRouter from './route/aiRouter.js';
 const app = express();
-app.use(cors({origin:process.env.CLIENT_URL,credentials:true}));
+const CLIENT_URL = process.env.CLIENT_URL?.replace(/\/+$/, "");
+
+app.use(cors({
+    origin: CLIENT_URL,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
 app.use(express.json()) 
 //cookieParser
