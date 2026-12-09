@@ -1,13 +1,13 @@
 import axios from "axios"
 
-const API_URL="http://localhost:5000/api/students";
+const API_URL=`${import.meta.env.VITE_API_URL}/api/students`;
 export const getAllStudents=async()=>{
     try{const response=await axios.get(API_URL)
         return response.data}
     catch(error) {throw new Error("Cannot fetch students")}}
 
 export const createStudent=async(studentData)=>{
-    try{const response=await axios.post(API_URL,studentData)
+    try{const response=await axios.post(API_URL,studentData,{withCredential:true})
         return response.data}
     catch(error) {throw new Error("Cannot create student")}}
 
@@ -17,7 +17,7 @@ export const getStudentById=async(id)=>{
     catch(error) {throw new Error("Cannot fetch student by ID")}}
 
 export const updateStudentById=async(id,studentData)=>{
-    try{const response=await axios.put(`${API_URL}/${id}`,studentData)
+    try{const response=await axios.put(`${API_URL}/${id}`,studentData,{withCredential:true})
         return response.data}
     catch(error) {throw new Error("Cannot update student by ID")}}
 
@@ -28,7 +28,7 @@ export const deleteStudentById=async(id)=>{
 
 export const registerStudent=async(studentData)=>{
    
-    try{const response=await axios.post(`${API_URL}/register`,studentData)
+    try{const response=await axios.post(`${API_URL}/register`,studentData,{withCredential:true})
     
         return response.data}
     catch(error) {throw new Error("Cannot register student")}}
@@ -50,13 +50,13 @@ export const getProfile=async()=>{
 
 }
 
-const AI_URL="http://localhost:5000/api/ai";
-export const askAi=async(question)=>{
-    try{
-        const response=await axios.post(`${AI_URL}/ask`,{question})
-        return response.data
-    }
-    catch(error){
-        throw new Error(error.response?.data?.message || "Unable to generate response")
-    }
-}
+// const AI_URL="http://localhost:5000/api/ai";
+// export const askAi=async(question)=>{
+//     try{
+//         const response=await axios.post(`${AI_URL}/ask`,{question})
+//         return response.data
+//     }
+//     catch(error){
+//         throw new Error(error.response?.data?.message || "Unable to generate response")
+//     }
+// }

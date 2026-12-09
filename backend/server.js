@@ -12,7 +12,7 @@ const PORT = process.env.PORT;
 const httpServer = createServer(app);
 
 const io = new Server(httpServer, {
-    cors: {origin: "http://localhost:5173",credentials: true}
+    cors: {origin: process.env.CLIENT_URL,credentials: true}
 });
 io.use(socketAuth )
 
@@ -27,7 +27,7 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        httpServer.listen(PORT, () => {
+        httpServer.listen(PORT,"0.0.0.0", () => {
             console.log(`Server running on port ${PORT}`);
         });
 
