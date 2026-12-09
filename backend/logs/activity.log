@@ -3,3 +3,8 @@
 {"level":"info","message":"All students fetched","timestamp":"2026-12-08T10:33:16.371Z"}
 {"email":"test@gmail.com","level":"info","message":"Student logged in successfully","studentId":"6b17dcec1f5755f859edbaae","timestamp":"2026-12-08T10:33:16.615Z"}
 {"level":"info","message":"Student added successfully","studentId":"6b17dcec1f5755f859edbab0","timestamp":"2026-12-08T10:33:16.824Z"}
+{"level":"info","message":"All students fetched","timestamp":"2026-12-09T03:17:34.224Z"}
+{"email":"test@gmail.com","level":"info","message":"Student logged in successfully","studentId":"6b18c84eb8c3c0d9d93b74b7","timestamp":"2026-12-09T03:17:34.584Z"}
+{"level":"info","message":"Student added successfully","studentId":"6b18c84eb8c3c0d9d93b74b9","timestamp":"2026-12-09T03:17:34.789Z"}
+{"email":"navanithi33n@gmail.com","level":"info","message":"Student logged in successfully","studentId":"6b1109fdb8bb8a9f46625c64","timestamp":"2026-12-09T03:22:15.277Z"}
+{"email":"navanithi33n@gmail.com","level":"info","message":"Student logged in successfully","studentId":"6b1109fdb8bb8a9f46625c64","timestamp":"2026-12-09T03:22:26.218Z"}
