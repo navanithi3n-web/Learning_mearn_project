@@ -11,3 +11,6 @@
 {"level":"info","message":"All students fetched","timestamp":"2026-12-11T06:23:36.661Z"}
 {"email":"test@gmail.com","level":"info","message":"Student logged in successfully","studentId":"6b1b96e983c9c209c32ead3a","timestamp":"2026-12-11T06:23:39.030Z"}
 {"level":"info","message":"Student added successfully","studentId":"6b1b96ec83c9c209c32ead3c","timestamp":"2026-12-11T06:23:40.915Z"}
+{"level":"info","message":"All students fetched","timestamp":"2026-12-11T06:34:02.187Z"}
+{"email":"test@gmail.com","level":"info","message":"Student logged in successfully","studentId":"6b1b995a6812ebe6758f600f","timestamp":"2026-12-11T06:34:03.425Z"}
+{"level":"info","message":"Student added successfully","studentId":"6b1b995c6812ebe6758f6011","timestamp":"2026-12-11T06:34:04.550Z"}
