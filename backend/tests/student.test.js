@@ -1,4 +1,3 @@
-
 import request from "supertest";
 import app from "../app.js";
 import Student from "../model/Student.js";
