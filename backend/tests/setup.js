@@ -13,7 +13,7 @@ export const connectTestDB=async()=>
     });
     console.log("Test database connected");
 };
-// clear test data
+// clear test data  .
 export const clearTestDB = async ()=>
 {
     await mongoose.connection.dropDatabase();
